@@ -1,0 +1,16 @@
+# Ignorar ficheiros de sistema e logs
+.DS_Store
+*.log
+
+# Ignorar a pasta de dados do utilizador (XP, Pokedex, etc)
+# Nota: Como o addon aponta para ~/.terminal_rpg, esta pasta 
+# normalmente estaria fora do git, mas prevenimos na mesma:
+.terminal_rpg/
+stats.db
+pokedex.txt
+all_names.txt
+shinies.txt
+
+# Ignorar ficheiros temporários de editores
+*.swp
+*~
