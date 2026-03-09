@@ -1,16 +1,17 @@
 #!/bin/zsh
 
-# --- 1. Configurações de Caminhos e Auto-Inicialização ---
+# ==========================================================
+# TERMINOMON RPG - MOTOR VISUAL E LÓGICA DE RENDERIZAÇÃO
+# ==========================================================
+
+# --- 1. CONFIGURAÇÕES DE CAMINHOS E INICIALIZAÇÃO DO AMBIENTE ---
 DATA_DIR="$HOME/.terminal_rpg"
 DB_PATH="$DATA_DIR/stats.db"
 POKEDEX_FILE="$DATA_DIR/pokedex.txt"
 SHINY_FILE="$DATA_DIR/shinies.txt"
 ALL_POKES_FILE="$DATA_DIR/all_names.txt"
 
-# Cria a pasta de dados se não existir
 mkdir -p "$DATA_DIR"
-
-# Garante que os ficheiros de texto existem
 touch "$POKEDEX_FILE" "$SHINY_FILE"
 
 # Se o ficheiro de nomes não existe, gera-o (requer pokemon-colorscripts)
@@ -25,11 +26,10 @@ fi
 
 # Inicializa a Base de Dados se for a primeira vez
 if [[ ! -f "$DB_PATH" ]]; then
-    # Usamos printf para garantir que as quebras de linha ficam corretas no ficheiro
     printf "XP=0\nLEVEL=1\nCOMMANDS=0\nERRORS=0\nCOMMITS=0" > "$DB_PATH"
 fi
 
-# --- 2. Sistema de Identificação e Sorteio ---
+# --- 2. ALGORITMO DE SELEÇÃO ALEATÓRIA ---
 TOTAL_EXISTENTES=$(wc -l < "$ALL_POKES_FILE")
 RANDOM_LINE=$(( (RANDOM % TOTAL_EXISTENTES) + 1 ))
 POKE_NAME=$(sed "${RANDOM_LINE}q;d" "$ALL_POKES_FILE" | xargs)
@@ -57,26 +57,23 @@ else
     fi
 fi
 
-# --- 4. Carregar Dados e Atualizar XP ---
-# Extrair valores usando 'export' temporário para facilitar
+# --- 4. CARREGAR DADOS E ATUALIZAR XP ---
 source <(sed 's/\\n/\n/g' "$DB_PATH" | sed 's/^/export /')
 
-# Soma o bónus do encontro atual (Shiny)
 XP=$((XP + BONUS_EVENTO))
 
-# Salva de volta (garantindo o formato correto)
 printf "XP=$XP\nLEVEL=$LEVEL\nCOMMANDS=$COMMANDS\nERRORS=$ERRORS\nCOMMITS=$COMMITS" > "$DB_PATH"
 
 TOTAL_VISTOS=$(sort -u "$POKEDEX_FILE" | wc -l)
 TOTAL_SHINIES=$(sort -u "$SHINY_FILE" | wc -l)
 
-# --- 5. Renderizar Pokémon ---
-clear # Limpa para o Pokémon aparecer no topo
+# --- 5. RENDERIZAR POKEMON ---
+clear 
 poke_out=$(eval $POKE_CMD)
 echo "$poke_out"
 poke_height=$(echo "$poke_out" | wc -l)
 
-# --- 6. Lógica da Barra de Progresso ---
+# --- 6. CÁLCULO DE PROGRESSÃO (NÍVEL E XP) ---
 xp_proximo=$(( (LEVEL * (LEVEL + 1) / 2) * 100 ))
 xp_anterior=$(( ((LEVEL - 1) * LEVEL / 2) * 100 ))
 
@@ -94,9 +91,8 @@ bar=""
 for i in {1..$filled}; do bar="${bar}█"; done
 for i in {1..$((bar_size - filled))}; do bar="${bar}░"; done
 
-# --- 7. Escrita Lateral (Status Dashboard) ---
+# --- 7. INTERFACE GRÁFICA LATERAL (DASHBOARD) ---
 col=50
-# Move o cursor para cima para alinhar com o Pokémon
 tput cuu $((poke_height))
 
 write_r() { 
@@ -119,5 +115,4 @@ write_r "\e[1;34m─── STATUS RPG ───\e[0m"
 write_r "⚔ Cmds: $COMMANDS"
 write_r "🧠 Commits: $COMMITS"  
 
-# Reposiciona o cursor abaixo do Pokémon para o prompt do terminal
 tput cup $((poke_height + 5)) 0

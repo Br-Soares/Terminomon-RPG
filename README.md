@@ -1,49 +1,67 @@
-🚀 Terminomon RPG
-Gamifying the Linux terminal, one commit at a time. > Transforma o teu terminal Linux numa jornada Pokémon.
+# 👾 Terminomon RPG 🐢🔥💧
 
-🇺s English Version
-🎮 The Concept
-Inspired by the Studymon project, Terminomon is a gamification system for Zsh/Bash shells. It integrates RPG statistics (Level, XP, Commits) directly into your workflow. Every command counts, and every commit makes you stronger.
+O **Terminomon RPG** transforma o teu terminal Linux num sistema de progressão Pokémon. Cada comando que digitas no terminal dá-te XP, permitindo-te subir de nível e completar a tua Pokédex enquanto trabalhas ou estudas.
 
-✨ Features
-[x] Random Encounters: A different Pokémon every time you open a new terminal.
+---
 
-[x] Shiny Hunting: 5% chance to find rare shiny variants (via pokemon-colorscripts -s).
+> [!TIP]
+> **[SUGESTÃO DE VÍDEO/GIF AQUI]:** Um mini-vídeo (GIF) de 5 segundos a abrir o terminal, o Pokémon a aparecer com o dashboard lateral e tu a digitares um comando onde o XP sobe no prompt.
 
-[x] Git Integration: Automatically earn +20 XP for every git commit made globally.
+---
 
-[x] Pokedex Viewer: Paged and organized view of your collection.
+## ✨ Funcionalidades
 
-[ ] Level Up Animations: (Coming soon)
+- **Progressão RPG:** Ganha +5 XP por cada comando executado e +20 XP por cada `git commit`.
+- **Dashboard Visual:** Ao iniciar o terminal, visualiza um Pokémon aleatório e as tuas estatísticas de Dev (Comandos, Commits, Erros).
+- **Prompt Dinâmico:** O teu nível e XP aparecem diretamente no prompt do terminal (integrado com P10K).
+- **Álbum Pokédex:** Regista todos os Pokémon que encontras no teu terminal.
 
-🛠️ Technologies & Requirements
-Language: Zsh / Bash Scripting
+## 🚀 Instalação
 
-Environment: Linux Mint (or any Debian/Ubuntu-based distro)
+### Pré-requisitos
+Antes de instalares, garante que tens:
+1. **Zsh** e **Oh My Zsh** instalados.
+2. **pokemon-colorscripts** (disponível no AUR ou GitHub).
+3. O tema **Powerlevel10k** (opcional, mas recomendado).
 
-Dependencies: pokemon-colorscripts
+### Passo Único
+Clona o repositório e executa o instalador:
 
-🇵🇹 Versão Português
-🎮 O Conceito
-Inspirado pelo projeto Studymon, o Terminomon é um sistema de gamificação para o terminal Zsh/Bash. Ele integra estatísticas de RPG (Nível, XP, Commits) diretamente no teu fluxo de trabalho. Cada comando conta, e cada commit fortalece o teu progresso.
+```bash
+# Clona o repositório via SSH
+git clone git@github.com:O_TEU_USER/terminomon-rpg.git
 
-✨ Funcionalidades
-[x] Encontros Aleatórios: Um Pokémon diferente a cada novo terminal aberto.
+# Acede à pasta do projeto
+cd terminomon-rpg
 
-[x] Shiny Hunting: 5% de probabilidade de encontrar variantes raras (via pokemon-colorscripts -s).
+# Atribui permissão de execução ao instalador e executa
+chmod +x install.sh
+./install.sh
 
-[x] Integração Git: Ganha +20 XP automaticamente por cada git commit realizado globalmente.
+[!IMPORTANT]
+[SUGESTÃO DE PRINT AQUI]: Uma captura de ecrã do instalador a correr com as mensagens coloridas de sucesso.
 
-[x] Visualizador de Pokédex: Consulta a tua coleção de forma paginada e organizada.
 
-[ ] Animações de Level Up: (Em breve)
+🎮 Comandos do Jogo
+Comando,Descrição
+ver_pokedex,Abre o teu álbum de Pokémon capturados.
+ver_pokedex <página>,Navega pelas páginas da Pokédex (ex: ver_pokedex 2).
+pkstat,Recarrega as configurações do jogo e do terminal.
 
-🛠️ Tecnologias e Requisitos
-Linguagem: Zsh / Bash Scripting
+🛠️ Estrutura de Engenharia (Modularidade)
+O projeto foi desenhado seguindo princípios de modularidade para separar a lógica do utilizador dos dados persistentes:
 
-Ambiente: Linux Mint (ou qualquer distro baseada em Debian/Ubuntu)
+~/terminomon-rpg/: Contém o código fonte, o motor visual (rpg.sh) e o addon de integração.
 
-Dependências: pokemon-colorscripts
+~/.terminal_rpg/: Pasta de dados persistentes do utilizador (Stats, Pokédex, Shinies). Nota: Esta pasta é privada e não é sincronizada com o Git.
 
-📝 License / Licença
-This project is licensed under the MIT License. Check the LICENSE file for details.
+🤝 Contribuição
+Este é um projeto da nossa mini-startup de jogos. Sente-te à vontade para abrir Issues ou enviar Pull Requests para:
+
+Adicionar novos sistemas de batalha.
+
+Evolução de Pokémon baseada em nível.
+
+Novos bónus de XP para outras ferramentas de dev.
+
+Desenvolvido por Bruno e Equipa.

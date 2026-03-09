@@ -9,7 +9,6 @@ DATA_DIR="$HOME/.terminal_rpg"
 DB_PATH="$DATA_DIR/stats.db"
 
 # --- 2. INICIALIZAÇÃO VISUAL ---
-# Limpa o lixo do Mint e mostra o Pokémon com as stats laterais
 if [[ -f "$RPG_PROJECT_DIR/rpg.sh" ]]; then
     clear
     source "$RPG_PROJECT_DIR/rpg.sh"
@@ -29,18 +28,16 @@ preexec() {
     last_cmd="$1"
 }
 
+# Processamento de XP e Level Up executado após cada comando.
 precmd() {
     if [[ -f "$DB_PATH" ]]; then
-        # Carregar dados atuais
         source <(sed 's/\\n/\n/g' "$DB_PATH" | sed 's/^/export /')
         local exit_status=$?
 
-        # Cálculo de XP (+5 base)
         XP=$((XP + 5))
         COMMANDS=$((COMMANDS + 1))
         [[ $exit_status -ne 0 ]] && ERRORS=$((ERRORS + 1))
 
-        # Lógica de Level Up (Baseada no teu código)
         local new_lvl=1
         local total_threshold=0
         while true; do
@@ -52,8 +49,6 @@ precmd() {
             fi
         done
         LEVEL=$new_lvl
-
-        # Guardar (usando printf para evitar erro de strings literais)
         printf "XP=$XP\nLEVEL=$LEVEL\nCOMMANDS=$COMMANDS\nERRORS=$ERRORS\nCOMMITS=$COMMITS" > "$DB_PATH"
     fi
 }
