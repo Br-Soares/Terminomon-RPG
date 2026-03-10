@@ -73,13 +73,22 @@ poke_out=$(eval $POKE_CMD)
 echo "$poke_out"
 poke_height=$(echo "$poke_out" | wc -l)
 
-# --- 6. CÁLCULO DE PROGRESSÃO (NÍVEL E XP) ---
+# --- 6. CÁLCULO DE PROGRESSÃO E RANK ---
 xp_proximo=$(( (LEVEL * (LEVEL + 1) / 2) * 100 ))
 xp_anterior=$(( ((LEVEL - 1) * LEVEL / 2) * 100 ))
 
 if [[ $XP -ge $xp_proximo ]]; then
     LEVEL=$((LEVEL + 1))
     printf "XP=$XP\nLEVEL=$LEVEL\nCOMMANDS=$COMMANDS\nERRORS=$ERRORS\nCOMMITS=$COMMITS" > "$DB_PATH"
+fi
+
+# Lógica de Rank baseada no Nível -----------> AINDA EM FASE DE VERIFICAÇÂO
+local eng_rank="Estagiário"
+local r_col="\e[1;30m" 
+if [[ $LEVEL -gt 100 ]]; then eng_rank="Arquiteto"; r_col="\e[1;31m"
+elif [[ $LEVEL -gt 70 ]]; then eng_rank="Sénior"; r_col="\e[1;35m"
+elif [[ $LEVEL -gt 35 ]]; then eng_rank="Pleno"; r_col="\e[1;34m"
+elif [[ $LEVEL -gt 15 ]];  then eng_rank="Júnior"; r_col="\e[1;32m"
 fi
 
 percent=$(( (XP - xp_anterior) * 100 / (xp_proximo - xp_anterior) ))
@@ -91,62 +100,52 @@ bar=""
 for i in {1..$filled}; do bar="${bar}█"; done
 for i in {1..$((bar_size - filled))}; do bar="${bar}░"; done
 
-# --- LÓGICA DE CICLO DE RELÓGIO ---
+# --- LÓGICA DE CICLO DE RELÓGIO (CORES SINCRONIZADAS) ---
 HORA_NUM=$(date +%H)
 HORA_SISTEMA=$(date +"%H:%M")
 
-if [[ $HORA_NUM -ge 20 || $HORA_NUM -lt 06 ]]; then
+if [[ $HORA_NUM -ge 18 || $HORA_NUM -lt 06 ]]; then
     IS_NIGHT=true
     ICONE_PRINCIPAL="🌙" 
-    COR_HORA="\e[1;34m"   
+    COR_CICLO="\e[1;34m"   
+    TEXTO_CICLO="Night"
 else
-    IS_NIGHT=true 
+    IS_NIGHT=false 
     ICONE_PRINCIPAL="☀️"  
-    COR_HORA="\e[1;33m"   
+    COR_CICLO="\e[1;33m"  
+    TEXTO_CICLO="Day"
 fi
 
 # --- 7. INTERFACE GRÁFICA LATERAL (DASHBOARD) ---
-col_centro=48   
-col_status=60
+local col_centro=42
+local col_status=60
 
-tput cuu $((poke_height - 1)) 
+local lines_to_up=$((poke_height - 1))
+[[ $lines_to_up -lt 1 ]] && lines_to_up=1
+tput cuu $lines_to_up
 
 write_at() {
-    local c=$1
-    local txt=$2
-    tput cuf $c
-    echo -e "$txt"
+    tput cuf $1
+    echo -e "$2"
 }
 
-write_at $col_centro "${ICONE_PRINCIPAL} ${COR_HORA}${HORA_SISTEMA}\e[0m"
+#INFOS DO STATUS GERAIS
+write_at $col_centro "${COR_CICLO}${ICONE_PRINCIPAL} ${HORA_SISTEMA}\e[0m"
 tput cuu 1
 write_at $col_status "\e[1;36m─── POKÉDEX ───\e[0m"
 
-#LINHA DO STATUS (NIGHT/DAY)
-if $IS_NIGHT; then
-    write_at $col_centro "  \e[1;34mNight\e[0m"
-else
-    write_at $col_centro "  \e[1;33mDay\e[0m"
-fi
+write_at $col_centro "  ${COR_CICLO}${TEXTO_CICLO}\e[0m"
 tput cuu 1
 write_at $col_status "Nome:   \e[1m#$(printf "%03d" $POKE_ID) ${POKE_NAME}\e[0m"
 
-#INFOS DO STATUS GERAIS
 write_at $col_status "Status: $STATUS_POKE"
 write_at $col_status "Vistos: \e[1;35m$TOTAL_VISTOS\e[0m / $TOTAL_EXISTENTES"
 write_at $col_status "Shinies: \e[1;33m$TOTAL_SHINIES\e[0m ✨"
 
-write_at $col_centro "\e[1;30m│\e[0m"
-tput cuu 1
 write_at $col_status ""
 write_at $col_status "\e[1;33m─── PROGRESSO ───\e[0m"
-
-write_at $col_centro "\e[1;30m│\e[0m"
-tput cuu 1
-write_at $col_status "Rank:   \e[1;32m$eng_rank\e[0m"
 write_at $col_status "XP: [${bar}] ${percent}%"
-
-write_at $col_status "🧙 Dev Level: $LEVEL"
+write_at $col_status "🧙 Level: $LEVEL  |  Rank: ${r_col}${eng_rank}\e[0m"
 write_at $col_status "⭐ Total XP: $XP / $xp_proximo"
 
 write_at $col_status ""
@@ -154,4 +153,4 @@ write_at $col_status "\e[1;34m─── STATUS RPG ───\e[0m"
 write_at $col_status "⚔ Cmds: $COMMANDS"
 write_at $col_status "🧠 Commits: $COMMITS"
 
-tput cup $((poke_height + 5)) 0
+tput cup $((poke_height + 3)) 0
