@@ -91,28 +91,67 @@ bar=""
 for i in {1..$filled}; do bar="${bar}█"; done
 for i in {1..$((bar_size - filled))}; do bar="${bar}░"; done
 
-# --- 7. INTERFACE GRÁFICA LATERAL (DASHBOARD) ---
-col=50
-tput cuu $((poke_height))
+# --- LÓGICA DE CICLO DE RELÓGIO ---
+HORA_NUM=$(date +%H)
+HORA_SISTEMA=$(date +"%H:%M")
 
-write_r() { 
-    tput cuf $col
-    echo -e "$1"
+if [[ $HORA_NUM -ge 20 || $HORA_NUM -lt 06 ]]; then
+    IS_NIGHT=true
+    ICONE_PRINCIPAL="🌙" 
+    COR_HORA="\e[1;34m"   
+else
+    IS_NIGHT=true 
+    ICONE_PRINCIPAL="☀️"  
+    COR_HORA="\e[1;33m"   
+fi
+
+# --- 7. INTERFACE GRÁFICA LATERAL (DASHBOARD) ---
+col_centro=48   
+col_status=60
+
+tput cuu $((poke_height - 1)) 
+
+write_at() {
+    local c=$1
+    local txt=$2
+    tput cuf $c
+    echo -e "$txt"
 }
 
-write_r "\e[1;36m─── POKÉDEX ───\e[0m"
-write_r "Nome:   \e[1m#$(printf "%03d" $POKE_ID) ${POKE_NAME}\e[0m"
-write_r "Status: $STATUS_POKE"
-write_r "Vistos: \e[1;35m$TOTAL_VISTOS\e[0m / $TOTAL_EXISTENTES"
-write_r "Shinies: \e[1;33m$TOTAL_SHINIES\e[0m ✨"
-write_r ""
-write_r "\e[1;33m─── PROGRESSO ───\e[0m"
-write_r "XP: [${bar}] ${percent}%"
-write_r "🧙 Dev Level: $LEVEL"
-write_r "⭐ Total XP: $XP / $xp_proximo"
-write_r ""
-write_r "\e[1;34m─── STATUS RPG ───\e[0m"
-write_r "⚔ Cmds: $COMMANDS"
-write_r "🧠 Commits: $COMMITS"  
+write_at $col_centro "${ICONE_PRINCIPAL} ${COR_HORA}${HORA_SISTEMA}\e[0m"
+tput cuu 1
+write_at $col_status "\e[1;36m─── POKÉDEX ───\e[0m"
+
+#LINHA DO STATUS (NIGHT/DAY)
+if $IS_NIGHT; then
+    write_at $col_centro "  \e[1;34mNight\e[0m"
+else
+    write_at $col_centro "  \e[1;33mDay\e[0m"
+fi
+tput cuu 1
+write_at $col_status "Nome:   \e[1m#$(printf "%03d" $POKE_ID) ${POKE_NAME}\e[0m"
+
+#INFOS DO STATUS GERAIS
+write_at $col_status "Status: $STATUS_POKE"
+write_at $col_status "Vistos: \e[1;35m$TOTAL_VISTOS\e[0m / $TOTAL_EXISTENTES"
+write_at $col_status "Shinies: \e[1;33m$TOTAL_SHINIES\e[0m ✨"
+
+write_at $col_centro "\e[1;30m│\e[0m"
+tput cuu 1
+write_at $col_status ""
+write_at $col_status "\e[1;33m─── PROGRESSO ───\e[0m"
+
+write_at $col_centro "\e[1;30m│\e[0m"
+tput cuu 1
+write_at $col_status "Rank:   \e[1;32m$eng_rank\e[0m"
+write_at $col_status "XP: [${bar}] ${percent}%"
+
+write_at $col_status "🧙 Dev Level: $LEVEL"
+write_at $col_status "⭐ Total XP: $XP / $xp_proximo"
+
+write_at $col_status ""
+write_at $col_status "\e[1;34m─── STATUS RPG ───\e[0m"
+write_at $col_status "⚔ Cmds: $COMMANDS"
+write_at $col_status "🧠 Commits: $COMMITS"
 
 tput cup $((poke_height + 5)) 0
