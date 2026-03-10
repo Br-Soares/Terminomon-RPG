@@ -82,13 +82,22 @@ if [[ $XP -ge $xp_proximo ]]; then
     printf "XP=$XP\nLEVEL=$LEVEL\nCOMMANDS=$COMMANDS\nERRORS=$ERRORS\nCOMMITS=$COMMITS" > "$DB_PATH"
 fi
 
-# Lógica de Rank baseada no Nível -----------> AINDA EM FASE DE VERIFICAÇÂO
-local eng_rank="Estagiário"
-local r_col="\e[1;30m" 
-if [[ $LEVEL -gt 100 ]]; then eng_rank="Arquiteto"; r_col="\e[1;31m"
-elif [[ $LEVEL -gt 70 ]]; then eng_rank="Sénior"; r_col="\e[1;35m"
-elif [[ $LEVEL -gt 35 ]]; then eng_rank="Pleno"; r_col="\e[1;34m"
-elif [[ $LEVEL -gt 15 ]];  then eng_rank="Júnior"; r_col="\e[1;32m"
+# Lógica de Rank baseada no Nível
+local eng_rank="Terminal Apprentice"
+local r_col="\e[1;37m" 
+
+if [[ $LEVEL -ge 36 ]]; then
+    eng_rank="Kernel Sage"
+    r_col="\e[1;36m"       
+elif [[ $LEVEL -ge 21 ]]; then
+    eng_rank="System Guardian"
+    r_col="\e[1;35m"     
+elif [[ $LEVEL -ge 11 ]]; then
+    eng_rank="Script Architect"
+    r_col="\e[1;34m"      
+elif [[ $LEVEL -ge 6 ]]; then
+    eng_rank="Command Operator"
+    r_col="\e[1;32m"       
 fi
 
 percent=$(( (XP - xp_anterior) * 100 / (xp_proximo - xp_anterior) ))
