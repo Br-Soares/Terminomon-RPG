@@ -28,16 +28,31 @@ preexec() {
     last_cmd="$1"
 }
 
-# Processamento de XP e Level Up executado após cada comando.
 precmd() {
     if [[ -f "$DB_PATH" ]]; then
         source <(sed 's/\\n/\n/g' "$DB_PATH" | sed 's/^/export /')
         local exit_status=$?
 
-        XP=$((XP + 5))
+        # --- NOVA LÓGICA DE INTEGRAÇÃO ---
+        local xp_buffer="$HOME/.rpg_xp_buffer"
+        local extra_xp=0
+        if [[ -f "$xp_buffer" ]]; then
+            extra_xp=$(cat "$xp_buffer" | tr -d '[:space:]')
+            [[ ! "$extra_xp" =~ ^[0-9]+$ ]] && extra_xp=0
+            
+            if [[ "$extra_xp" -gt 0 ]]; then
+                echo -e "\e[1;35m[RPG] +$extra_xp XP das tuas Missões Reais! ✨\e[0m"
+                echo "0" > "$xp_buffer" 
+            fi
+        fi
+        # --------------------------------
+
+        # Soma 5 (do comando) + o XP que veio do Flutter
+        XP=$((XP + 5 + extra_xp))
         COMMANDS=$((COMMANDS + 1))
         [[ $exit_status -ne 0 ]] && ERRORS=$((ERRORS + 1))
 
+        # Cálculo de Level Up
         local new_lvl=1
         local total_threshold=0
         while true; do
@@ -46,9 +61,11 @@ precmd() {
                 new_lvl=$((new_lvl + 1))
             else
                 break
-            fi
+            fi 
         done
         LEVEL=$new_lvl
+        
+        # Guarda no stats.db
         printf "XP=$XP\nLEVEL=$LEVEL\nCOMMANDS=$COMMANDS\nERRORS=$ERRORS\nCOMMITS=$COMMITS" > "$DB_PATH"
     fi
 }

@@ -86,16 +86,16 @@ fi
 local eng_rank="Terminal Apprentice"
 local r_col="\e[1;37m" 
 
-if [[ $LEVEL -ge 36 ]]; then
+if [[ $LEVEL -ge 100 ]]; then
     eng_rank="Kernel Sage"
-    r_col="\e[1;36m"       
-elif [[ $LEVEL -ge 21 ]]; then
+    r_col="\e[1;33m"       
+elif [[ $LEVEL -ge 70 ]]; then
     eng_rank="System Guardian"
     r_col="\e[1;35m"     
-elif [[ $LEVEL -ge 11 ]]; then
+elif [[ $LEVEL -ge 50 ]]; then
     eng_rank="Script Architect"
     r_col="\e[1;34m"      
-elif [[ $LEVEL -ge 6 ]]; then
+elif [[ $LEVEL -ge 20 ]]; then
     eng_rank="Command Operator"
     r_col="\e[1;32m"       
 fi
